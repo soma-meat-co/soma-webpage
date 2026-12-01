@@ -3,7 +3,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { getProxySession } from "@/lib/core/auth/proxySession";
 import { isAdminRole } from "@/lib/core/auth/roles";
 
-const HOME_ROUTE = "/portl";
+const HOME_ROUTE = "/portal";
 const LOGIN_ROUTE = "/portal/login";
 const ADMIN_ROUTE = "/portal/admin";
 
