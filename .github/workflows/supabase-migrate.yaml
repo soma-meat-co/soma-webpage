@@ -7,18 +7,20 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/functions/**'
       - 'supabase/config.toml'
-      - '.github/workflows/supabase-migrate.yml'
+      - '.github/workflows/supabase-migrate.yaml'
+  workflow_dispatch:
 
-jobs: 
+jobs:
   changes:
     name: Detect what changed
     runs-on: ubuntu-latest
     outputs:
-      migrations: ${{ steps.filter.outputs.migrations }}
-      functions: ${{ stetps.filter.outputs.functions }}
-    steps: 
+      migrations: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.migrations == 'true' }}
+      functions: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions == 'true' }}
+    steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
+        if: github.event_name != 'workflow_dispatch'
         id: filter
         with:
           filters: |
@@ -27,8 +29,8 @@ jobs:
             functions:
               - 'supabase/functions/**'
               - 'supabase/config.toml'
-              - '.github/workflows/supabase-migrate.yml'
-  test: 
+              - '.github/workflows/supabase-migrate.yaml'
+  test:
     name: Validate - apply migrations to local db
     needs: changes
     if: needs.changes.outputs.migrations == 'true'
@@ -52,7 +54,7 @@ jobs:
     needs: [changes, test]
     if: needs.changes.outputs.migrations == 'true'
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - uses: actions/checkout@v4
 
       - name: Install Supabase CLI
@@ -68,7 +70,7 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
 
       - name: Push migrations
-        run: supabase db push --remote --yes
+        run: supabase db push --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -77,10 +79,10 @@ jobs:
     name: Deploy edge functions to production
     needs: [changes, migrate-prod]
     if: >-
+      !cancelled() &&
       needs.changes.outputs.functions == 'true' &&
       (needs.migrate-prod.result == 'success' || needs.migrate-prod.result == 'skipped')
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - uses: actions/checkout@v4
 
@@ -90,7 +92,7 @@ jobs:
           version: 3.0.0
 
       - name: Deploy all edge functions
-        run: supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --yes
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
