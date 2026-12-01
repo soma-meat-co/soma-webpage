@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
 
-const isGithubPages = process.env.DEPLOY_TARGET === "github-pages";
-const basePath = isGithubPages ? "/soma-webpage" : "";
-
 const nextConfig: NextConfig = {
   reactCompiler: true,
   turbopack: {
@@ -39,7 +36,6 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
-    unoptimized: isGithubPages,
     remotePatterns: [
       {
         protocol: "https",
@@ -47,12 +43,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  basePath,
-  env: {
-    NEXT_PUBLIC_BASE_PATH: basePath,
-  },
-  ...(isGithubPages ? { output: "export" as const } : {}),
   reactStrictMode: true,
+  experimental: {
+    // Router Cache (navegador): segundos que se reusa una página ya visitada
+    // antes de volver a pedirla. Las páginas del DMS son dinámicas (leen
+    // cookies), así que `dynamic` es el que aplica. Las acciones que escriben
+    // usan revalidatePath y no esperan a que venza. Ver ADR-011.
+    staleTimes: {
+      dynamic: 120,
+    },
+  },
 };
 
 export default nextConfig;
