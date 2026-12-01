@@ -151,10 +151,10 @@
 
 <p>Toda operación atraviesa las mismas cuatro capas, siempre en este orden. Ninguna capa salta a otra que no sea la siguiente.</p>
 
-<pre><code>Componente (navegador)          src/app/DMS/**/xxxComponent.tsx, src/components/DMS/*
+<pre><code>Componente (navegador)          src/app/portal/**/xxxComponent.tsx, src/components/DMS/*
    │  llama
    ▼
-Server Action ('use server')    src/app/DMS/**/xxx.actions.ts
+Server Action ('use server')    src/app/portal/**/xxx.actions.ts
    │  llama
    ▼
 Provider (interfaz) ← Service   src/lib/core/&lt;módulo&gt;/provider/*.provider.ts   (contrato)
@@ -188,7 +188,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 
 <h3 id="flujo-subida">2.1 Subir un documento</h3>
 
-<p>Punto de entrada: <code>handleUpload()</code> en <code>src/app/DMS/documents/uploadDocumentsComponent.tsx</code>, al presionar "Subir".</p>
+<p>Punto de entrada: <code>handleUpload()</code> en <code>src/app/portal/documents/uploadDocumentsComponent.tsx</code>, al presionar "Subir".</p>
 
 <p>La fila en la base de datos se crea <em>antes</em> que el archivo en R2. Si la subida falla a la mitad, queda una fila pendiente (localizable desde la base de datos) en lugar de un archivo sin registro.</p>
 
@@ -199,7 +199,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
   </li>
   <li>
     <span class="tag t-action">action</span> <code>uploadDocument({ name, description, fileType, fileSize })</code><br>
-    <small>src/app/DMS/documents/documents.actions.ts</small>
+    <small>src/app/portal/documents/documents.actions.ts</small>
     <ol>
       <li><span class="tag t-service">service</span> <code>documentsProvider.createPendingDocument(input)</code>:
         <ul>
@@ -221,7 +221,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
   </li>
   <li>
     <span class="tag t-action">action</span> <code>confirmUploadedDocument(uuid)</code><br>
-    <small>src/app/DMS/documents/documents.actions.ts</small><br>
+    <small>src/app/portal/documents/documents.actions.ts</small><br>
     <span class="tag t-service">service</span> <code>documentsProvider.confirmUpload(id)</code>:
     <code>UPDATE documents SET uploaded_at = now() WHERE id = $1 AND uploaded_at IS NULL</code>, pidiendo la fila de vuelta. 0 filas → <code>DocumentError.UploadNotPending</code> 404. Confirmar dos veces no cambia nada.
   </li>
@@ -235,7 +235,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 
 <h3 id="flujo-asignar">2.2 Asignar un área a un documento</h3>
 
-<p>Punto de entrada: el <code>&lt;select&gt;</code> de <code>src/app/DMS/documents/uploadedDocumentCard.tsx</code>. Elegir una opción dispara <code>handleAssign(areaId)</code>.</p>
+<p>Punto de entrada: el <code>&lt;select&gt;</code> de <code>src/app/portal/documents/uploadedDocumentCard.tsx</code>. Elegir una opción dispara <code>handleAssign(areaId)</code>.</p>
 
 <ol class="flow">
   <li><span class="tag t-client">cliente</span> <code>handleAssign(areaId)</code> pasa a <code>"assigning"</code> (deshabilita el select).</li>
@@ -258,7 +258,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 
 <h3 id="flujo-areas">2.3 Cargar, crear, editar y borrar áreas</h3>
 
-<p>Todo lo coordina <code>AdminPanel</code> (<code>src/components/DMS/AdminPanel.tsx</code>), que se renderiza en <code>src/app/DMS/page.tsx</code> solo si <code>isAdminRole(user.role)</code>.</p>
+<p>Todo lo coordina <code>AdminPanel</code> (<code>src/components/DMS/AdminPanel.tsx</code>), que se renderiza en <code>src/app/portal/page.tsx</code> solo si <code>isAdminRole(user.role)</code>.</p>
 
 <h4>Carga y sincronización</h4>
 <ul>
@@ -285,14 +285,14 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 
 <p>Las carpetas forman un árbol: cada fila de <code>folders</code> apunta a su padre con <code>parent_id</code>; <code>NULL</code> significa que cuelga de la raíz. La raíz no es una fila: en la UI se llama <strong>"Documentos"</strong>.</p>
 
-<p>Ruta: <code>src/app/DMS/documents/[[...folderId]]/page.tsx</code> (catch-all opcional, Server Component).</p>
+<p>Ruta: <code>src/app/portal/documents/[[...folderId]]/page.tsx</code> (catch-all opcional, Server Component).</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>URL</th><th><code>folderId</code></th><th>Muestra</th></tr></thead>
   <tbody>
-    <tr><td><code>/DMS/documents</code></td><td><code>null</code></td><td>Raíz: carpetas con <code>parent_id IS NULL</code> y documentos con <code>folder_id IS NULL</code>.</td></tr>
-    <tr><td><code>/DMS/documents/&lt;uuid&gt;</code></td><td><code>&lt;uuid&gt;</code></td><td>Contenido directo de esa carpeta.</td></tr>
-    <tr><td><code>/DMS/documents/a/b</code> o id que no es UUID</td><td>—</td><td><code>notFound()</code> (404) sin consultar la base.</td></tr>
+    <tr><td><code>/portal/documents</code></td><td><code>null</code></td><td>Raíz: carpetas con <code>parent_id IS NULL</code> y documentos con <code>folder_id IS NULL</code>.</td></tr>
+    <tr><td><code>/portal/documents/&lt;uuid&gt;</code></td><td><code>&lt;uuid&gt;</code></td><td>Contenido directo de esa carpeta.</td></tr>
+    <tr><td><code>/portal/documents/a/b</code> o id que no es UUID</td><td>—</td><td><code>notFound()</code> (404) sin consultar la base.</td></tr>
   </tbody>
 </table>
 </div>
@@ -315,18 +315,18 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
   <li><span class="tag t-client">servidor</span> Si hay <code>folderId</code> pero <code>path</code> llegó vacío, la carpeta no existe → <code>notFound()</code> (fuera del <code>try</code>, porque funciona lanzando). Un error de la consulta se muestra en la página con <code>handleError(...).message</code>.</li>
   <li>
     <span class="tag t-client">render</span>
-    <code>FolderBreadcrumbs</code> (Documentos › … › actual), link "Regresar a &lt;padre&gt;" (el penúltimo de <code>path</code>), título con <code>CreateFolderButton</code>, y la lista: primero <code>FolderRow</code> (link a <code>/DMS/documents/&lt;id&gt;</code> + Editar), luego <code>DocumentRow</code> (Ver, Descargar, Editar).
+    <code>FolderBreadcrumbs</code> (Documentos › … › actual), link "Regresar a &lt;padre&gt;" (el penúltimo de <code>path</code>), título con <code>CreateFolderButton</code>, y la lista: primero <code>FolderRow</code> (link a <code>/portal/documents/&lt;id&gt;</code> + Editar), luego <code>DocumentRow</code> (Ver, Descargar, Editar).
   </li>
 </ol>
 
-<p><strong>Botón "Volver" del layout.</strong> <code>DmsShell.tsx</code> pinta <code>BackButton</code> en toda ruta del DMS menos <code>/DMS</code>. Dentro de <code>/DMS/documents/**</code> le pasa <code>href="/DMS"</code>, así que "Volver" siempre lleva al inicio (si usara <code>router.back()</code> regresaría carpeta por carpeta). Para subir un nivel están el breadcrumb y "Regresar a …".</p>
+<p><strong>Botón "Volver" del layout.</strong> <code>DmsShell.tsx</code> pinta <code>BackButton</code> en toda ruta del DMS menos <code>/portal</code>. Dentro de <code>/portal/documents/**</code> le pasa <code>href="/portal"</code>, así que "Volver" siempre lleva al inicio (si usara <code>router.back()</code> regresaría carpeta por carpeta). Para subir un nivel están el breadcrumb y "Regresar a …".</p>
 
 <h3 id="flujo-crear-carpeta">2.5 Crear una carpeta</h3>
 
 <p>Punto de entrada: <code>CreateFolderButton</code> (<code>src/components/DMS/CreateFolderButton.tsx</code>), junto al nombre de la carpeta actual. Solo se pinta si <code>isAdminRole(user.role)</code>; esconderlo es presentación, RLS decide.</p>
 <ol class="flow">
   <li><span class="tag t-client">cliente</span> Abre <code>DmsDialog</code> con el input "Nombre". La carpeta nueva se crea <strong>dentro de la que se está viendo</strong> (<code>parentId = folderId</code> de la página, <code>null</code> en la raíz).</li>
-  <li><span class="tag t-action">action</span> <code>createFolder(folderName, parentId)</code> <small>src/app/DMS/admin/folders/folders.actions.ts</small>: hace <code>trim()</code>; vacío → <code>FOLDER_NAME_REQUIRED</code> sin llamar a la base.</li>
+  <li><span class="tag t-action">action</span> <code>createFolder(folderName, parentId)</code> <small>src/app/portal/admin/folders/folders.actions.ts</small>: hace <code>trim()</code>; vacío → <code>FOLDER_NAME_REQUIRED</code> sin llamar a la base.</li>
   <li><span class="tag t-service">service</span> <code>foldersProvider.createFolder</code>: <code>INSERT INTO folders (folder_name, parent_id)</code>; <code>created_by</code> lo pone el <code>DEFAULT auth.uid()</code>.
     <ul>
       <li><code>42501</code> → <code>AccessError</code> 403 (RLS <code>folders_insert</code> = <code>is_admin()</code>).</li>
@@ -341,7 +341,7 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 
 <h3 id="flujo-editar">2.6 Editar una carpeta o un documento</h3>
 
-<p>Punto de entrada: <code>EditItemButton</code> (<code>src/components/DMS/EditItemButton.tsx</code>), en cada <code>FolderRow</code> y <code>DocumentRow</code> (también en "Documentos recientes" de <code>/DMS</code>). Solo admin. Un mismo diálogo cambia <strong>nombre, ubicación y áreas propias</strong>; mover es cambiar la ubicación.</p>
+<p>Punto de entrada: <code>EditItemButton</code> (<code>src/components/DMS/EditItemButton.tsx</code>), en cada <code>FolderRow</code> y <code>DocumentRow</code> (también en "Documentos recientes" de <code>/portal</code>). Solo admin. Un mismo diálogo cambia <strong>nombre, ubicación y áreas propias</strong>; mover es cambiar la ubicación.</p>
 
 <h4>Al abrir el diálogo</h4>
 <ol class="flow">
@@ -400,8 +400,8 @@ Supabase (Postgres + RLS)  /  Cloudflare R2</code></pre>
 <ul>
   <li><code>next.config.ts</code> → <code>experimental.staleTimes.dynamic = 120</code>: el navegador reusa una carpeta ya visitada durante 120 s sin volver a pedirla (Router Cache). Navegar de ida y vuelta entre carpetas no consulta la base cada vez.</li>
   <li>Toda action que escribe en carpetas llama <code>refreshFolderPages()</code>:
-    <pre><code>revalidatePath('/DMS/documents', 'layout') // la raíz y todas las carpetas ([[...folderId]])
-revalidatePath('/DMS')                      // "Documentos recientes" también muestra nombre y tags</code></pre>
+    <pre><code>revalidatePath('/portal/documents', 'layout') // la raíz y todas las carpetas ([[...folderId]])
+revalidatePath('/portal')                      // "Documentos recientes" también muestra nombre y tags</code></pre>
     Esto limpia el caché de <strong>quien hizo el cambio</strong>. Otros usuarios ven el cambio cuando vencen sus 120 s o recargan.</li>
 </ul>
 
@@ -417,29 +417,29 @@ revalidatePath('/DMS')                      // "Documentos recientes" también m
 
 <div class="fn">
   <div class="sig">UploadDocumentsComponent({ areas: Area[] })</div>
-  <div class="body"><code>src/app/DMS/documents/uploadDocumentsComponent.tsx</code>. Tres vistas según estado: zona de drop (sin <code>file</code>), formulario de nombre (con <code>file</code>), card del documento (con <code>uploaded</code>). Contiene <code>handleUpload</code> (flujo 2.1) y <code>handleDrop</code>. El <code>accept</code> del input sale de <code>SupportedFileTypes</code>.</div>
+  <div class="body"><code>src/app/portal/documents/uploadDocumentsComponent.tsx</code>. Tres vistas según estado: zona de drop (sin <code>file</code>), formulario de nombre (con <code>file</code>), card del documento (con <code>uploaded</code>). Contiene <code>handleUpload</code> (flujo 2.1) y <code>handleDrop</code>. El <code>accept</code> del input sale de <code>SupportedFileTypes</code>.</div>
 </div>
 
 <div class="fn">
   <div class="sig">UploadedDocumentCard({ document: UploadedDocument, areas: Area[], onDone })</div>
-  <div class="body"><code>src/app/DMS/documents/uploadedDocumentCard.tsx</code>. Nombre, badge de tipo (<code>FILE_SUFFIX[fileType]</code> sin punto, en mayúsculas), pellets y dropdown. <code>handleAssign</code> (flujo 2.2). <code>onDone</code> regresa a la zona de drop. Exporta el tipo <code>UploadedDocument = { id, name, fileType }</code>.</div>
+  <div class="body"><code>src/app/portal/documents/uploadedDocumentCard.tsx</code>. Nombre, badge de tipo (<code>FILE_SUFFIX[fileType]</code> sin punto, en mayúsculas), pellets y dropdown. <code>handleAssign</code> (flujo 2.2). <code>onDone</code> regresa a la zona de drop. Exporta el tipo <code>UploadedDocument = { id, name, fileType }</code>.</div>
 </div>
 
 <div class="fn">
   <div class="sig">CreateAreaComponent({ onCreated })</div>
-  <div class="body"><code>src/app/DMS/areas/createAreaComponent.tsx</code>. Input + botón. <code>handleCreate</code> llama <code>createArea(name.trim())</code>; si sale bien limpia el input, muestra "Área creada." y llama <code>onCreated()</code>.</div>
+  <div class="body"><code>src/app/portal/areas/createAreaComponent.tsx</code>. Input + botón. <code>handleCreate</code> llama <code>createArea(name.trim())</code>; si sale bien limpia el input, muestra "Área creada." y llama <code>onCreated()</code>.</div>
 </div>
 
 <div class="fn">
   <div class="sig">AreaListComponent({ areas, onChanged }) · AreaItem({ area, onChanged })</div>
-  <div class="body"><code>src/app/DMS/areas/areaListComponent.tsx</code>. Lista de <code>AreaItem</code>; muestra "Todavía no hay áreas." si está vacía.</div>
+  <div class="body"><code>src/app/portal/areas/areaListComponent.tsx</code>. Lista de <code>AreaItem</code>; muestra "Todavía no hay áreas." si está vacía.</div>
 </div>
 
 <h4>Carpetas</h4>
 
 <div class="fn">
   <div class="sig">DocumentsFolderPage({ params }) · DocumentsFolderLoading()</div>
-  <div class="body"><code>src/app/DMS/documents/[[...folderId]]/page.tsx</code> y <code>loading.tsx</code>. Server Component: valida la URL, llama <code>getFolderElements</code>, maneja 404 y error, y pinta breadcrumb, "Regresar a …", <code>CreateFolderButton</code> y la lista (flujo 2.4). <code>loading.tsx</code> es el skeleton.</div>
+  <div class="body"><code>src/app/portal/documents/[[...folderId]]/page.tsx</code> y <code>loading.tsx</code>. Server Component: valida la URL, llama <code>getFolderElements</code>, maneja 404 y error, y pinta breadcrumb, "Regresar a …", <code>CreateFolderButton</code> y la lista (flujo 2.4). <code>loading.tsx</code> es el skeleton.</div>
 </div>
 <div class="fn">
   <div class="sig">FolderBreadcrumbs({ path: FolderPathItem[] })</div>
@@ -447,7 +447,7 @@ revalidatePath('/DMS')                      // "Documentos recientes" también m
 </div>
 <div class="fn">
   <div class="sig">FolderRow({ folder: Folder })</div>
-  <div class="body"><code>src/components/DMS/FolderRow.tsx</code>. Link a <code>/DMS/documents/&lt;id&gt;</code> con ícono, nombre y tags; <code>EditItemButton</code> va fuera del link (<code>currentFolderId = folder.parent_id</code>).</div>
+  <div class="body"><code>src/components/DMS/FolderRow.tsx</code>. Link a <code>/portal/documents/&lt;id&gt;</code> con ícono, nombre y tags; <code>EditItemButton</code> va fuera del link (<code>currentFolderId = folder.parent_id</code>).</div>
 </div>
 <div class="fn">
   <div class="sig">DocumentRow({ document: FolderDocument })</div>
@@ -467,7 +467,7 @@ revalidatePath('/DMS')                      // "Documentos recientes" también m
 </div>
 <div class="fn">
   <div class="sig">BackButton({ href? }) · DmsShell</div>
-  <div class="body"><code>src/components/DMS/BackButton.tsx</code>, <code>src/app/DMS/DmsShell.tsx</code>. Con <code>href</code> hace <code>router.push(href)</code>; sin él, <code>router.back()</code> (o <code>/DMS</code> si no hay historial). <code>DmsShell</code> le pasa <code>href="/DMS"</code> en <code>/DMS/documents/**</code>.</div>
+  <div class="body"><code>src/components/DMS/BackButton.tsx</code>, <code>src/app/portal/DmsShell.tsx</code>. Con <code>href</code> hace <code>router.push(href)</code>; sin él, <code>router.back()</code> (o <code>/portal</code> si no hay historial). <code>DmsShell</code> le pasa <code>href="/portal"</code> en <code>/portal/documents/**</code>.</div>
 </div>
 
 <h3>Server Actions <span class="tag t-action">action</span></h3>
@@ -477,14 +477,14 @@ revalidatePath('/DMS')                      // "Documentos recientes" también m
 <table>
   <thead><tr><th>Función</th><th>Archivo</th><th>Éxito devuelve</th><th>Llama a</th></tr></thead>
   <tbody>
-    <tr><td><code>uploadDocument(input: PendingDocumentInput)</code></td><td rowspan="3"><code>src/app/DMS/documents/documents.actions.ts</code></td><td><code>{ ok, uuid, signedUrl }</code></td><td><code>createPendingDocument</code> + <code>createUploadUrl</code></td></tr>
+    <tr><td><code>uploadDocument(input: PendingDocumentInput)</code></td><td rowspan="3"><code>src/app/portal/documents/documents.actions.ts</code></td><td><code>{ ok, uuid, signedUrl }</code></td><td><code>createPendingDocument</code> + <code>createUploadUrl</code></td></tr>
     <tr><td><code>confirmUploadedDocument(documentId)</code></td><td><code>{ ok }</code></td><td><code>confirmUpload</code></td></tr>
     <tr><td><code>addDocumentToArea(documentId, areaId)</code></td><td><code>{ ok }</code></td><td><code>documentsProvider.addDocumentToArea</code></td></tr>
-    <tr><td><code>createArea(name)</code></td><td rowspan="4"><code>src/app/DMS/areas/areas.actions.ts</code></td><td><code>{ ok }</code></td><td><code>createNewArea</code></td></tr>
+    <tr><td><code>createArea(name)</code></td><td rowspan="4"><code>src/app/portal/areas/areas.actions.ts</code></td><td><code>{ ok }</code></td><td><code>createNewArea</code></td></tr>
     <tr><td><code>editArea(id, newName)</code></td><td><code>{ ok }</code></td><td><code>areasProvider.editArea</code></td></tr>
     <tr><td><code>deleteArea(id)</code></td><td><code>{ ok }</code></td><td><code>areasProvider.deleteArea</code></td></tr>
     <tr><td><code>fetchAllAreas()</code></td><td><code>{ ok, areas: Area[] }</code></td><td><code>areasProvider.fetchAllAreas</code></td></tr>
-    <tr><td><code>createFolder(folderName, parentId)</code></td><td rowspan="11"><code>src/app/DMS/admin/folders/folders.actions.ts</code></td><td><code>{ ok }</code></td><td><code>foldersProvider.createFolder</code></td></tr>
+    <tr><td><code>createFolder(folderName, parentId)</code></td><td rowspan="11"><code>src/app/portal/admin/folders/folders.actions.ts</code></td><td><code>{ ok }</code></td><td><code>foldersProvider.createFolder</code></td></tr>
     <tr><td><code>getEditOptions(target)</code></td><td><code>{ ok, destinations, areas, selectedAreaIds }</code></td><td><code>listAllFolders</code> + <code>fetchAllAreas</code> + <code>getFolderAreaIds</code>/<code>getDocumentAreaIds</code></td></tr>
     <tr><td><code>updateFolder(folderId, input)</code></td><td><code>{ ok }</code></td><td><code>foldersProvider.updateFolder</code></td></tr>
     <tr><td><code>updateDocument(documentId, input)</code></td><td><code>{ ok }</code></td><td><code>documentsProvider.updateDocument</code></td></tr>
@@ -866,7 +866,7 @@ componente: setError(result.message); status = "error"</code></pre>
   <dd>Grupo de la empresa. Un documento puede tener varias (<code>document_areas</code>); un usuario tiene una (<code>profiles.area_id</code>).</dd>
 
   <dt>Raíz ("Documentos")</dt>
-  <dd>Nivel superior del árbol. No es una fila: son las carpetas con <code>parent_id IS NULL</code> y los documentos con <code>folder_id IS NULL</code>. URL <code>/DMS/documents</code>.</dd>
+  <dd>Nivel superior del árbol. No es una fila: son las carpetas con <code>parent_id IS NULL</code> y los documentos con <code>folder_id IS NULL</code>. URL <code>/portal/documents</code>.</dd>
 
   <dt>Área propia / área heredada</dt>
   <dd>Propia: asignada directamente a la carpeta o documento (<code>folder_areas</code>, <code>document_areas</code>). Heredada: propia de alguna carpeta ancestro; se calcula al consultar.</dd>

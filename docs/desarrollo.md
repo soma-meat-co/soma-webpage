@@ -4,7 +4,7 @@ Ya creamos el userContext que será utilizado en todo el DMS el cual maneja simp
 
 
 ### After Login() to...
-Después del login creamos la ruta `DMS/page.tsx` que es la landing page despues de iniciar sesión. Ahí dependiendo el rol son los permisos que el usuario tendrá. La landing page tendrá unicamente un Header con el numbre y el logo de SOMA.
+Después del login creamos la ruta `portal/page.tsx` que es la landing page despues de iniciar sesión. Ahí dependiendo el rol son los permisos que el usuario tendrá. La landing page tendrá unicamente un Header con el numbre y el logo de SOMA.
 
 ## Clientes de Supabase
 
@@ -26,7 +26,7 @@ Las funciones que solo un admin puede ejecutar viven en `src/lib/core/admin/`:
 ### Invitar usuario
 
 ```
-/DMS/admin/invite-user/page.tsx   → formulario
+/portal/admin/invite-user/page.tsx   → formulario
         ↓
 invite-user/actions.ts            → inviteUserAction(): devuelve { ok, email } o { ok: false, code, message }
         ↓
@@ -34,10 +34,10 @@ adminProvider.inviteNewUser()     → functions.invoke('invite-user-as-admin')
         ↓
 supabase/functions/invite-user-as-admin  → valida JWT + is_admin(), invita con service role, registra created_by
         ↓
-Correo de invitación → /DMS/set-password
+Correo de invitación → /portal/set-password
 ```
 
-Requiere el secreto `INVITE_REDIRECT_URL` (apuntando a `/DMS/set-password`) en `supabase/functions/.env` para local y en los secretos del proyecto en producción.
+Requiere el secreto `INVITE_REDIRECT_URL` (apuntando a `/portal/set-password`) en `supabase/functions/.env` para local y en los secretos del proyecto en producción.
 
 ## Ingreso de documentos
 
@@ -91,15 +91,15 @@ Decisiones y reglas de herencia en [ADR-011](./decisions/ADR-011-folders-and-are
 - `src/lib/core/folders/provider/folders.provider.ts`: contrato (`FoldersProvider`) y tipos `Folder`, `FolderDocument`, `FolderPathItem` y `FolderElements`.
 - `src/lib/core/folders/service/folders.service.ts`: implementación con Supabase. CRUD de carpetas, asignar y quitar áreas, y `getFolderElements` (llama al RPC).
 - `documentsProvider.moveDocumentToFolder()`: asigna, mueve o saca (`null`) un documento de una carpeta.
-- `src/app/DMS/admin/folders/folders.actions.ts`: Server Actions para crear, renombrar, mover y borrar carpetas, asignar y quitar áreas, y mover documentos. Cada una llama a `revalidatePath('/DMS/documents', 'layout')` si tuvo éxito y usa `handleError`. Estar bajo `admin/` no las protege: quien bloquea a un no admin es RLS (`is_admin()`).
+- `src/app/portal/admin/folders/folders.actions.ts`: Server Actions para crear, renombrar, mover y borrar carpetas, asignar y quitar áreas, y mover documentos. Cada una llama a `revalidatePath('/portal/documents', 'layout')` si tuvo éxito y usa `handleError`. Estar bajo `admin/` no las protege: quien bloquea a un no admin es RLS (`is_admin()`).
 - Componentes en `src/components/DMS/`: `FolderRow`, `DocumentRow`, `DocumentRowSkeleton`, `FolderBreadcrumbs`, `CreateFolderButton` y `EditItemButton`. Reciben los tipos del provider tal cual.
 - `src/components/DMS/DmsDialog.tsx`: diálogo de formulario reutilizable del DMS (encabezado con ícono, campos como `children`, pie con "Cancelar" y botón principal). Exporta también `DmsDialogField`, `DmsDialogNote` y la clase `DMS_DIALOG_CONTROL` para inputs y selects. Lo usan "Editar" y "Nueva carpeta".
 
 ### Navegar una carpeta
 
 ```
-/DMS/documents                  → raíz
-/DMS/documents/<folderId>       → carpeta
+/portal/documents                  → raíz
+/portal/documents/<folderId>       → carpeta
         ↓
 [[...folderId]]/page.tsx        → Server Component. 404 si hay más de un segmento o el id no es UUID
         ↓                         (mientras espera, Next muestra loading.tsx)
@@ -112,7 +112,7 @@ page.tsx                        → 404 si path llega vacío con un folderId (no
 ```
 
 - **Errores:** la página atrapa cualquier error con `handleError` y muestra el mensaje en lugar de la lista.
-- **Caché:** vive en el navegador (Router Cache), por usuario. Las acciones que escriben en carpetas llaman a `revalidatePath('/DMS/documents', 'layout')` y `revalidatePath('/DMS')` (recientes).
+- **Caché:** vive en el navegador (Router Cache), por usuario. Las acciones que escriben en carpetas llaman a `revalidatePath('/portal/documents', 'layout')` y `revalidatePath('/portal')` (recientes).
 
 ### Crear y editar (solo admin)
 
@@ -138,29 +138,29 @@ La lista completa vive en ADR-008: lectura restringida por tags o áreas, admin 
 
 ## Documentos recientes
 
-"Documentos recientes" en `/DMS` muestra lo que el usuario abrió en este navegador. Se guarda en una cookie, no en la base.
+"Documentos recientes" en `/portal` muestra lo que el usuario abrió en este navegador. Se guarda en una cookie, no en la base.
 
 | Pieza | Archivo | Qué hace |
 |---|---|---|
 | Cookie | `src/lib/core/documents/recentDocuments.ts` | `getRecentDocumentIds()` lee la lista y `addRecentDocument(id)` agrega un id |
 | RPC | `20261126120000_get_documents_by_ids_rpc.sql` | `get_documents_by_ids(ids)`: datos actuales de esos documentos, con `tags`, en el orden de la lista |
 | Provider | `documentsProvider.getDocumentsByIds(ids)` | Llama al RPC. Lista vacía = no consulta |
-| Action | `openDocument(id)` en `src/app/DMS/documents/documents.actions.ts` | Abre el documento y lo registra (ver "Ver un documento") |
-| Página | `src/app/DMS/page.tsx` (servidor) → `components/DMS/DmsHome.tsx` (cliente, `useUser`) → `RecentDocuments` | Lee la cookie, consulta y muestra |
+| Action | `openDocument(id)` en `src/app/portal/documents/documents.actions.ts` | Abre el documento y lo registra (ver "Ver un documento") |
+| Página | `src/app/portal/page.tsx` (servidor) → `components/DMS/DmsHome.tsx` (cliente, `useUser`) → `RecentDocuments` | Lee la cookie, consulta y muestra |
 
 ```
 "Ver" → openDocument(id)                         [Server Action]
         ↓
 addRecentDocument(id) → cookie soma_recent_docs_<userId> = ["id3","id1",...]
         ↓
-/DMS (Server Component) → getRecentDocumentIds() → getDocumentsByIds(ids)
+/portal (Server Component) → getRecentDocumentIds() → getDocumentsByIds(ids)
         ↓
 rpc('get_documents_by_ids') → can_access_documents() + RLS → <DmsHome> → <RecentDocuments>
 ```
 
 - **Solo ids en la cookie.** Una cookie aguanta ~4 KB y viaja en cada request. El nombre o los tags pueden cambiar, y si un documento se borra o el usuario pierde acceso, RLS lo quita de la lista sin tocar la cookie.
 - **Una cookie por usuario.** El nombre lleva el `userId` del JWT verificado (`getClaims`), así que dos personas en la misma computadora no ven los recientes del otro. Sin sesión, no se lee ni se escribe nada.
-- **Cookie:** `httpOnly`, `sameSite: lax`, `secure` en producción, `path: /DMS`, 90 días (se renueva al abrir un documento). Máximo 8 ids. Los valores que no son UUID se ignoran, porque el usuario puede editar la cookie.
+- **Cookie:** `httpOnly`, `sameSite: lax`, `secure` en producción, `path: /portal`, 90 días (se renueva al abrir un documento). Máximo 8 ids. Los valores que no son UUID se ignoran, porque el usuario puede editar la cookie.
 - **Caché:** escribir una cookie desde una Server Action limpia el Router Cache del usuario, así que no hace falta `revalidatePath`.
 - **Solo cuenta "Ver".** "Descargar" no registra el documento como reciente.
 

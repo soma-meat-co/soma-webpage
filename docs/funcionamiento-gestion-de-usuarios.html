@@ -118,7 +118,7 @@
 <header>
   <h1>Gestión de usuarios — cómo funciona</h1>
   <p>Referencia técnica del estado actual del código: flujos, funciones, archivos, base de datos y errores.</p>
-  <p>Alcance: <code>/DMS/admin/user-management</code> e <code>/DMS/admin/invite-user</code>: listar, invitar, editar (nombre y área) y eliminar usuarios.</p>
+  <p>Alcance: <code>/portal/admin/user-management</code> e <code>/portal/admin/invite-user</code>: listar, invitar, editar (nombre y área) y eliminar usuarios.</p>
 </header>
 
 <nav>
@@ -149,7 +149,7 @@
 
 <p>Usa las mismas capas que el resto del DMS (ver <a href="./funcionamiento-documentos-y-areas.html#capas">Documentos y áreas §1</a>), con dos caminos hacia la base según la operación:</p>
 
-<pre><code>Página / componente                 src/app/DMS/admin/**, src/components/DMS/*
+<pre><code>Página / componente                 src/app/portal/admin/**, src/components/DMS/*
    │
    ▼
 Server Action ('use server')        userManagement.actions.ts, inviteUser.actions.ts
@@ -181,11 +181,11 @@ profiles / auth.users / areas</code></pre>
 <table>
   <thead><tr><th>Archivo</th><th>Contenido</th></tr></thead>
   <tbody>
-    <tr><td><code>src/proxy.ts</code></td><td>Exige sesión en <code>/DMS/**</code> y rol admin en <code>/DMS/admin/**</code>.</td></tr>
-    <tr><td><code>src/app/DMS/admin/user-management/page.tsx</code></td><td>Página de lista (Server Component).</td></tr>
-    <tr><td><code>src/app/DMS/admin/user-management/userManagement.actions.ts</code></td><td>Actions <code>editUserData</code> y <code>removeUser</code>.</td></tr>
-    <tr><td><code>src/app/DMS/admin/invite-user/page.tsx</code></td><td>Formulario de invitación (cliente).</td></tr>
-    <tr><td><code>src/app/DMS/admin/invite-user/inviteUser.actions.ts</code></td><td>Action <code>inviteUserAction</code>.</td></tr>
+    <tr><td><code>src/proxy.ts</code></td><td>Exige sesión en <code>/portal/**</code> y rol admin en <code>/portal/admin/**</code>.</td></tr>
+    <tr><td><code>src/app/portal/admin/user-management/page.tsx</code></td><td>Página de lista (Server Component).</td></tr>
+    <tr><td><code>src/app/portal/admin/user-management/userManagement.actions.ts</code></td><td>Actions <code>editUserData</code> y <code>removeUser</code>.</td></tr>
+    <tr><td><code>src/app/portal/admin/invite-user/page.tsx</code></td><td>Formulario de invitación (cliente).</td></tr>
+    <tr><td><code>src/app/portal/admin/invite-user/inviteUser.actions.ts</code></td><td>Action <code>inviteUserAction</code>.</td></tr>
     <tr><td><code>src/components/DMS/UserList.tsx</code>, <code>UserRow.tsx</code></td><td>Lista y fila de usuario.</td></tr>
     <tr><td><code>src/components/DMS/EditUserButton.tsx</code>, <code>RemoveUserButton.tsx</code></td><td>Botones con su <code>DmsDialog</code>.</td></tr>
     <tr><td><code>src/components/DMS/UserSearch.tsx</code></td><td>Búsqueda y filtro: solo visuales, sin funcionalidad.</td></tr>
@@ -203,11 +203,11 @@ profiles / auth.users / areas</code></pre>
 
 <h3 id="flujo-acceso">2.1 Acceso a las rutas de admin</h3>
 <ol class="flow">
-  <li><code>proxy(request)</code> corre antes de cada página de <code>/DMS/**</code> (<code>matcher: "/DMS/:path*"</code>).</li>
-  <li>Sin sesión → redirige a <code>/DMS/login</code> (salvo login, reset-password y set-password).</li>
-  <li>En <code>/DMS/admin</code> o <code>/DMS/admin/**</code>: <code>session.getRole()</code>; si no es <code>admin</code>/<code>superadmin</code> (<code>isAdminRole</code>) → redirige a <code>/DMS</code>.</li>
+  <li><code>proxy(request)</code> corre antes de cada página de <code>/portal/**</code> (<code>matcher: "/portal/:path*"</code>).</li>
+  <li>Sin sesión → redirige a <code>/portal/login</code> (salvo login, reset-password y set-password).</li>
+  <li>En <code>/portal/admin</code> o <code>/portal/admin/**</code>: <code>session.getRole()</code>; si no es <code>admin</code>/<code>superadmin</code> (<code>isAdminRole</code>) → redirige a <code>/portal</code>.</li>
 </ol>
-<p>Se llega a la lista desde el botón "Usuarios" de <code>AdminPanel</code> en <code>/DMS</code>. El proxy solo controla navegación: cada RPC y la Edge Function vuelven a validar <code>is_admin()</code> en Supabase.</p>
+<p>Se llega a la lista desde el botón "Usuarios" de <code>AdminPanel</code> en <code>/portal</code>. El proxy solo controla navegación: cada RPC y la Edge Function vuelven a validar <code>is_admin()</code> en Supabase.</p>
 
 <h3 id="flujo-listar">2.2 Listar usuarios</h3>
 <ol class="flow">
@@ -224,7 +224,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
 </ol>
 
 <h3 id="flujo-invitar">2.3 Invitar un usuario</h3>
-<p>Punto de entrada: "Agregar usuario" en la lista → <code>/DMS/admin/invite-user</code>.</p>
+<p>Punto de entrada: "Agregar usuario" en la lista → <code>/portal/admin/invite-user</code>.</p>
 <ol class="flow">
   <li><span class="tag t-client">cliente</span> <code>InviteUserPage</code>: formulario con nombre, apellido paterno, apellido materno (opcional) y correo. Al enviar llama la action con <code>loading</code>; muestra <code>result.message</code> en error o la confirmación con el correo.</li>
   <li><span class="tag t-action">action</span> <code>inviteUserAction(input)</code> <small>inviteUser.actions.ts</small>: no valida permisos; atrapa cualquier error y devuelve <code>{ ok: false, code, message }</code>.</li>
@@ -247,7 +247,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
 
 <h3 id="flujo-activar">2.4 Activación de la cuenta</h3>
 <ul>
-  <li>El correo de invitación lleva a <code>INVITE_REDIRECT_URL</code> (<code>/DMS/set-password</code>), donde el usuario crea su contraseña.</li>
+  <li>El correo de invitación lleva a <code>INVITE_REDIRECT_URL</code> (<code>/portal/set-password</code>), donde el usuario crea su contraseña.</li>
   <li>Al pasar <code>auth.users.encrypted_password</code> de vacío a no vacío, el trigger <code>on_auth_user_activated</code> pone <code>profiles.activated_at = now()</code>.</li>
   <li><code>activated_at = NULL</code> significa invitación pendiente. <code>get_all_users</code> lo devuelve (<code>ManagedUser.activatedAt</code>), aunque la UI todavía no lo muestra.</li>
 </ul>
@@ -259,7 +259,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
   <li><span class="tag t-action">action</span> <code>editUserData(userId, { nombre, apellidoPaterno, apellidoMaterno, areaId })</code>: hace <code>trim()</code>; nombre o apellido paterno vacíos → <code>USER_NAME_REQUIRED</code> sin llamar a la base; apellido materno vacío → <code>null</code>.</li>
   <li><span class="tag t-service">service</span> <code>supabase.rpc('edit_user_data', { p_user_id, p_nombre, p_apellido_paterno, p_apellido_materno, p_area_id })</code>.</li>
   <li><span class="tag t-db">db</span> <code>edit_user_data</code>: <code>is_admin()</code> o <code>42501</code> → <code>UPDATE profiles SET nombres, area_id, updated_at = now()</code>; 0 filas → <code>P0002</code>; área inexistente → <code>23503</code> (FK <code>profiles_area_id_fkey</code>).</li>
-  <li><span class="tag t-action">action</span> <code>revalidatePath('/DMS/admin/user-management')</code> → la página se vuelve a pintar con el dato nuevo. El diálogo se cierra con <code>{ ok: true }</code> o muestra <code>message</code>.</li>
+  <li><span class="tag t-action">action</span> <code>revalidatePath('/portal/admin/user-management')</code> → la página se vuelve a pintar con el dato nuevo. El diálogo se cierra con <code>{ ok: true }</code> o muestra <code>message</code>.</li>
 </ol>
 <p>El rol no se edita en este flujo.</p>
 
@@ -279,7 +279,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
       <li>Si el usuario aparece en <code>documents.uploaded_by</code>/<code>deleted_by</code>, <code>areas.created_by</code> o <code>folders.created_by</code> (FK sin <code>ON DELETE</code>) → <code>23503</code> y no se borra nada.</li>
     </ul>
   </li>
-  <li><span class="tag t-action">action</span> <code>revalidatePath('/DMS/admin/user-management')</code>; el usuario desaparece de la lista.</li>
+  <li><span class="tag t-action">action</span> <code>revalidatePath('/portal/admin/user-management')</code>; el usuario desaparece de la lista.</li>
 </ol>
 
 <!-- ═══════════════════════════════════════════ -->
@@ -289,7 +289,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
 
 <div class="fn">
   <div class="sig">UserManagementPage()</div>
-  <div class="body"><code>src/app/DMS/admin/user-management/page.tsx</code>. Server Component async. Carga usuarios y áreas, maneja el error y pinta encabezado, "Agregar usuario" (<code>LinkButton</code> a <code>/DMS/admin/invite-user</code>), <code>UserSearch</code> y <code>UserList</code>.</div>
+  <div class="body"><code>src/app/portal/admin/user-management/page.tsx</code>. Server Component async. Carga usuarios y áreas, maneja el error y pinta encabezado, "Agregar usuario" (<code>LinkButton</code> a <code>/portal/admin/invite-user</code>), <code>UserSearch</code> y <code>UserList</code>.</div>
 </div>
 <div class="fn">
   <div class="sig">UserList({ users: ManagedUser[], areas: Area[] })</div>
@@ -309,7 +309,7 @@ ORDER BY p.nombre, p.apellido_paterno, u.email</code></pre>
 </div>
 <div class="fn">
   <div class="sig">InviteUserPage()</div>
-  <div class="body"><code>src/app/DMS/admin/invite-user/page.tsx</code>. Cliente. Formulario con estados <code>loading</code>, <code>error</code> y <code>done</code>. Flujo 2.3.</div>
+  <div class="body"><code>src/app/portal/admin/invite-user/page.tsx</code>. Cliente. Formulario con estados <code>loading</code>, <code>error</code> y <code>done</code>. Flujo 2.3.</div>
 </div>
 <p>Los diálogos usan <code>DmsDialog</code>, <code>DmsDialogField</code>, <code>DmsDialogNote</code> y <code>DMS_DIALOG_CONTROL</code> de <code>src/components/DMS/DmsDialog.tsx</code> (descritos en <a href="./funcionamiento-documentos-y-areas.html#funciones">Documentos y áreas §3</a>).</p>
 
