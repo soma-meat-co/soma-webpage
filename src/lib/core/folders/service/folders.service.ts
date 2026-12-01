@@ -303,7 +303,9 @@ class SupabaseFoldersService implements FoldersProvider {
         const supabase = await createSupabaseServerClient();
 
         const { data, error } = await supabase.rpc('get_folder_documents', {
-            p_folder_id: folderId,
+            // `gen types` tipa los argumentos de RPC como no nullables, pero el
+            // RPC acepta `NULL` para la raíz.
+            p_folder_id: folderId as string,
         });
 
         if (error) {
@@ -503,7 +505,9 @@ class SupabaseFoldersService implements FoldersProvider {
         const { error } = await supabase.rpc('update_folder', {
             p_folder_id: folderId,
             p_folder_name: input.folderName,
-            p_parent_id: input.parentId,
+            // `gen types` tipa los argumentos de RPC como no nullables, pero el
+            // RPC acepta `NULL` para la raíz.
+            p_parent_id: input.parentId as string,
             p_area_ids: input.areaIds,
         });
 

@@ -449,7 +449,9 @@ class SupabaseDocumentsService implements DocumentsProvider {
         const { error } = await supabase.rpc('update_document', {
             p_document_id: documentId,
             p_name: input.name,
-            p_folder_id: input.folderId,
+            // `gen types` tipa los argumentos de RPC como no nullables, pero el
+            // RPC acepta `NULL` para la raíz.
+            p_folder_id: input.folderId as string,
             p_area_ids: input.areaIds,
         });
 

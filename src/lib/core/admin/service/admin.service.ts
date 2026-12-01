@@ -206,8 +206,10 @@ class SupabaseAdminService implements AdminProvider {
             p_user_id: userId,
             p_nombre: input.nombre,
             p_apellido_paterno: input.apellidoPaterno,
-            p_apellido_materno: input.apellidoMaterno,
-            p_area_id: input.areaId,
+            // `gen types` tipa los argumentos de RPC como no nullables, pero el
+            // RPC acepta `NULL` (sin apellido materno / sin área).
+            p_apellido_materno: input.apellidoMaterno as string,
+            p_area_id: input.areaId as string,
         });
 
         if (!error) return;

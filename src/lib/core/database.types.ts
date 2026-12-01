@@ -186,8 +186,16 @@ isOneToOne: false
 "can_download_documents":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"edit_user_data":
+{ Args: { "p_apellido_materno": string,"p_apellido_paterno": string,"p_area_id": string,"p_nombre": string,"p_user_id": string }; Returns: undefined
+                           },
 "email_has_account":
 { Args: { "p_email": string }; Returns: boolean
+                           },
+"get_all_users":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "activated_at": string,"apellido_materno": string,"apellido_paterno": string,"area_id": string,"area_name": string,"created_at": string,"email": string,"id": string,"nombre": string,"role": Database["public"]['Enums']["app_role"]
+            }[]
                            },
 "get_documents_by_ids":
 { Args: { "p_document_ids": (string)[] }; Returns: Json
@@ -201,11 +209,20 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"remove_user":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "restore_document":
 { Args: { "p_document_id": string }; Returns: undefined
                            },
 "soft_delete_document":
 { Args: { "p_document_id": string }; Returns: undefined
+                           },
+"update_document":
+{ Args: { "p_area_ids": (string)[],"p_document_id": string,"p_folder_id": string,"p_name": string }; Returns: undefined
+                           },
+"update_folder":
+{ Args: { "p_area_ids": (string)[],"p_folder_id": string,"p_folder_name": string,"p_parent_id": string }; Returns: undefined
                            }
           }
           Enums: {
