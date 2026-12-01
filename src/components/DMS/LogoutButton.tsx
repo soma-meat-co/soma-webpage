@@ -34,7 +34,7 @@ export function LogoutButton() {
 
         try {
             await authProvider.logout();
-            router.replace("/DMS/login");
+            router.replace("/portal/login");
         } catch {
             setFailed(true);
         } finally {

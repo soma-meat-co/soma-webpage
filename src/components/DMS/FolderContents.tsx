@@ -14,7 +14,7 @@ import { FolderRow } from "@/components/DMS/FolderRow";
 interface FolderContentsProps {
     /** Carpeta a mostrar, o `null` para la raíz ("Documentos"). */
     folderId: string | null;
-    /** Oculta el encabezado "Documentos" con el breadcrumb (ej. en el inicio `/DMS`). */
+    /** Oculta el encabezado "Documentos" con el breadcrumb (ej. en el inicio `/portal`). */
     hideHeader?: boolean;
 }
 
@@ -24,9 +24,9 @@ interface FolderContentsProps {
  * (subcarpetas primero, luego documentos). Server Component: consulta
  * `getFolderElements` por su cuenta.
  *
- * Lo usan la página de carpetas (`/DMS/documents/[[...folderId]]`) y el
+ * Lo usan la página de carpetas (`/portal/documents/[[...folderId]]`) y el
  * inicio del DMS para usuarios no admin (raíz, con `hideHeader`). Las
- * carpetas enlazan a `/DMS/documents/<id>`.
+ * carpetas enlazan a `/portal/documents/<id>`.
  *
  * Responde 404 (`notFound()`) si `folderId` no existe. Un error de la
  * consulta se muestra en lugar de la lista.
@@ -58,7 +58,7 @@ export async function FolderContents({ folderId, hideHeader = false }: FolderCon
     const currentName = path.at(-1)?.folder_name ?? "Documentos";
     // El penúltimo paso es la carpeta padre; si no hay, el padre es la raíz.
     const parent = path.at(-2);
-    const parentHref = parent ? `/DMS/documents/${parent.id}` : "/DMS/documents";
+    const parentHref = parent ? `/portal/documents/${parent.id}` : "/portal/documents";
     const parentName = parent?.folder_name ?? "Documentos";
     const isEmpty = folders.length === 0 && documents.length === 0;
 

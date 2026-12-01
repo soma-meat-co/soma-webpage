@@ -4,7 +4,7 @@ import SomaLogo from "@/assets/icons/soma-logo.svg";
 /**
  * Layout de las pantallas de acceso del DMS: banner de SOMA MEAT CO a la
  * izquierda (desde `md`) y el formulario a la derecha. Es el mismo diseño de
- * `/DMS/login`.
+ * `/portal/login`.
  *
  * @param children - contenido del panel del formulario
  * @returns la pantalla dividida con el banner y el formulario

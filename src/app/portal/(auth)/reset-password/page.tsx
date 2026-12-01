@@ -96,7 +96,7 @@ function RequestResetForm() {
           Si encontramos tu correo electrónico, recibirás un correo de recuperación con un enlace para crear una contraseña nueva.
         </p>
         <Link
-          href="/DMS/login"
+          href="/portal/login"
           className="w-full h-11 rounded-md shadow-soma font-semibold text-sm text-white flex items-center justify-center bg-soma-red"
         >
           Volver a iniciar sesión
@@ -108,7 +108,7 @@ function RequestResetForm() {
   return (
     <>
       <Link
-        href="/DMS/login"
+        href="/portal/login"
         className="inline-flex items-center gap-1.5 text-xs font-medium mb-8 text-soma-gray hover:text-soma-brown transition-colors"
       >
         <ArrowLeft size={14} />
@@ -203,7 +203,7 @@ function NewPasswordForm({ tokenHash }: { tokenHash: string }) {
           Ya puedes iniciar sesión con tu contraseña nueva.
         </p>
         <Link
-          href="/DMS/login"
+          href="/portal/login"
           className="w-full h-11 rounded-md shadow-soma font-semibold text-sm text-white flex items-center justify-center bg-soma-red"
         >
           Ir a iniciar sesión

@@ -16,7 +16,7 @@ import { handleError } from "@/lib/errors/handleError";
  *
  * @returns la página inicial
  * @example
- * // Next la renderiza en /DMS
+ * // Next la renderiza en /portal
  */
 export default async function DmsHomePage() {
     let recentDocuments: FolderDocument[] = [];
@@ -33,7 +33,7 @@ export default async function DmsHomePage() {
         <DmsHome
             recentDocuments={recentDocuments}
             recentError={recentError}
-            // Misma vista que /DMS/documents, sin el encabezado "Documentos".
+            // Misma vista que /portal/documents, sin el encabezado "Documentos".
             rootFolder={<FolderContents folderId={null} hideHeader />}
         />
     );

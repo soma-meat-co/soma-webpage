@@ -42,7 +42,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await authProvider.login(email, password);
-      router.replace("/DMS");
+      router.replace("/portal");
     } catch (err) {
       if (err instanceof AuthError) {
         switch (err.code) {
@@ -168,7 +168,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   className="text-xs font-medium hover:underline text-soma-red"
-                  onClick={() => router.push("/DMS/reset-password")}
+                  onClick={() => router.push("/portal/reset-password")}
                 >
                   ¿Olvidaste tu contraseña?
                 </button>

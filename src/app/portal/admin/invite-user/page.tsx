@@ -66,7 +66,7 @@ export default function InviteUserPage() {
       style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}
     >
       <Link
-        href="/DMS"
+        href="/portal"
         className="inline-flex items-center gap-1.5 text-xs font-medium mb-8 text-soma-gray hover:text-soma-brown transition-colors"
       >
         <ArrowLeft size={14} />

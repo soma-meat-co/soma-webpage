@@ -24,7 +24,7 @@ export function FolderBreadcrumbs({ path }: { path: FolderPathItem[] }) {
                     {path.length === 0 ? (
                         <span aria-current="page" className="font-semibold text-soma-brown">Documentos</span>
                     ) : (
-                        <Link href="/DMS/documents" className={linkClass}>Documentos</Link>
+                        <Link href="/portal/documents" className={linkClass}>Documentos</Link>
                     )}
                 </li>
                 {path.map((step, index) => {
@@ -37,7 +37,7 @@ export function FolderBreadcrumbs({ path }: { path: FolderPathItem[] }) {
                                     {step.folder_name}
                                 </span>
                             ) : (
-                                <Link href={`/DMS/documents/${step.id}`} className={linkClass}>
+                                <Link href={`/portal/documents/${step.id}`} className={linkClass}>
                                     {step.folder_name}
                                 </Link>
                             )}

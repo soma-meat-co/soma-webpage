@@ -18,7 +18,7 @@ export type InviteUserResult =
 
 /**
  * Server Action que invita a un usuario al DMS desde el formulario de
- * `/DMS/admin/invite-user`. No valida permisos aquí: `adminProvider` invoca la
+ * `/portal/admin/invite-user`. No valida permisos aquí: `adminProvider` invoca la
  * Edge Function con la sesión de quien llama y la función rechaza a quien no
  * sea admin. Tampoco lanza: todo error se devuelve como `{ ok: false, ... }`.
  *

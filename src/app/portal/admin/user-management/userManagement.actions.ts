@@ -12,7 +12,7 @@ export type UserActionResult =
 
 /**
  * Guarda el nombre y el área de un usuario desde el diálogo "Editar" de
- * `/DMS/admin/user-management`. No valida permisos aquí: `edit_user_data`
+ * `/portal/admin/user-management`. No valida permisos aquí: `edit_user_data`
  * rechaza en la base a quien no es admin. No lanza: todo error se devuelve
  * como `{ ok: false, ... }`.
  *
@@ -33,7 +33,7 @@ export async function editUserData(userId: string, input: EditUserInput): Promis
 
     try {
         await adminProvider.editUserData(userId, { nombre, apellidoPaterno, apellidoMaterno, areaId: input.areaId });
-        revalidatePath('/DMS/admin/user-management');
+        revalidatePath('/portal/admin/user-management');
         return { ok: true };
     } catch (err) {
         return { ok: false, ...handleError('editUserData', err) };
@@ -42,7 +42,7 @@ export async function editUserData(userId: string, input: EditUserInput): Promis
 
 /**
  * Elimina la cuenta de un usuario desde el diálogo "Eliminar" de
- * `/DMS/admin/user-management`. No valida permisos aquí: `remove_user`
+ * `/portal/admin/user-management`. No valida permisos aquí: `remove_user`
  * rechaza en la base a quien no es admin y a quien intenta eliminarse a sí
  * mismo. No lanza: todo error se devuelve como `{ ok: false, ... }`.
  *
@@ -54,7 +54,7 @@ export async function editUserData(userId: string, input: EditUserInput): Promis
 export async function removeUser(userId: string): Promise<UserActionResult> {
     try {
         await adminProvider.removeUser(userId);
-        revalidatePath('/DMS/admin/user-management');
+        revalidatePath('/portal/admin/user-management');
         return { ok: true };
     } catch (err) {
         return { ok: false, ...handleError('removeUser', err) };

@@ -55,7 +55,7 @@ export function DmsHome({ recentDocuments, recentError, rootFolder }: DmsHomePro
             {isAdmin ? (
                 <>
                     <DocumentSearch />
-                    <LinkButton href="/DMS/documents" label="Explorar documentos" icon={FolderOpen} primary className="md:w-auto" />
+                    <LinkButton href="/portal/documents" label="Explorar documentos" icon={FolderOpen} primary className="md:w-auto" />
                     <RecentDocuments documents={recentDocuments} errorMessage={recentError} />
                     <AdminPanel />
                 </>

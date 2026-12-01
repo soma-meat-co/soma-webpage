@@ -5,11 +5,11 @@
   Producción: copiar este HTML en Dashboard → Authentication → Emails → Templates → Invite user.
 
   El link usa token_hash (no {{ .ConfirmationURL }}) para que el token NO se consuma al abrir
-  el correo: lo verifica /DMS/set-password solo cuando el usuario envía su contraseña.
+  el correo: lo verifica /portal/set-password solo cuando el usuario envía su contraseña.
   Esto evita que escáneres de correo (Outlook Safe Links, etc.) invaliden el link.
 
   {{ .RedirectTo }} = INVITE_REDIRECT_URL de la Edge Function invite-user-as-admin
-  (ej. http://127.0.0.1:3000/DMS/set-password).
+  (ej. http://127.0.0.1:3000/portal/set-password).
 -->
 <!DOCTYPE html>
 <html lang="es">

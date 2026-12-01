@@ -50,7 +50,7 @@ export function AdminPanel() {
     return (
         <DmsSection title="Administración">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                <LinkButton href="/DMS/admin/user-management" label="Usuarios" icon={Users} />
+                <LinkButton href="/portal/admin/user-management" label="Usuarios" icon={Users} />
                 <ComingSoonButton label="Tags" icon={Tags} />
             </div>
 

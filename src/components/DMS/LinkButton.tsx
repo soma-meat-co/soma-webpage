@@ -23,7 +23,7 @@ interface LinkButtonProps {
  * @param className - clases para el enlace, por ejemplo su ancho
  * @returns el enlace con estilo de botón
  * @example
- * <LinkButton href="/DMS/admin/user-management" label="Usuarios" icon={Users} />
+ * <LinkButton href="/portal/admin/user-management" label="Usuarios" icon={Users} />
  */
 export function LinkButton({ href, label, icon: Icon, primary = false, className }: LinkButtonProps) {
     return (

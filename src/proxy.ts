@@ -12,7 +12,7 @@ const PUBLIC_ROUTES = [LOGIN_ROUTE, "/portal/reset-password", "/portal/set-passw
 
 /**
  * Controla la navegación del DMS antes de entregar cada página: exige sesión y
- * reserva `/DMS/admin` para administradores. No sustituye a RLS, que protege
+ * reserva `/portal/admin` para administradores. No sustituye a RLS, que protege
  * los datos.
  *
  * @param request - request que entra a una ruta del DMS

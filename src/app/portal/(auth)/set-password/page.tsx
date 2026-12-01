@@ -83,7 +83,7 @@ function SetPasswordForm() {
               Tu contraseña quedó establecida. Ya puedes iniciar sesión.
             </p>
             <Link
-              href="/DMS/login"
+              href="/portal/login"
               className="w-full h-11 rounded-md shadow-soma font-semibold text-sm text-white flex items-center justify-center bg-soma-red"
             >
               Ir a iniciar sesión

@@ -5,11 +5,11 @@
   Producción: copiar este HTML en Dashboard → Authentication → Emails → Templates → Reset password.
 
   El link usa token_hash (no {{ .ConfirmationURL }}) para que el token NO se consuma al abrir
-  el correo: lo verifica /DMS/reset-password solo cuando el usuario envía su contraseña nueva.
+  el correo: lo verifica /portal/reset-password solo cuando el usuario envía su contraseña nueva.
   Esto evita que escáneres de correo (Outlook Safe Links, etc.) invaliden el link.
 
   {{ .RedirectTo }} = RESET_PASSWORD_REDIRECT_URL de la Edge Function request-password-reset
-  (ej. http://127.0.0.1:3000/DMS/reset-password).
+  (ej. http://127.0.0.1:3000/portal/reset-password).
 -->
 <!DOCTYPE html>
 <html lang="es">

@@ -50,7 +50,7 @@ function acceptedResponse(): Response {
 
 /**
  * Envía el correo de recuperación de contraseña, solo si el correo tiene cuenta.
- * La llama la página `/DMS/reset-password` sin sesión, con la publishable key.
+ * La llama la página `/portal/reset-password` sin sesión, con la publishable key.
  *
  * Flujo:
  * 1. `withSupabase` valida la publishable key (auth: "publishable").
@@ -89,7 +89,7 @@ export default {
     }
 
     // La plantilla arma el link con {{ .RedirectTo }}; sin esta variable el link
-    // apuntaría al Site URL y el usuario no llegaría a /DMS/reset-password.
+    // apuntaría al Site URL y el usuario no llegaría a /portal/reset-password.
     const redirectTo = Deno.env.get("RESET_PASSWORD_REDIRECT_URL");
     if (!redirectTo) {
       console.error("Falta el secreto RESET_PASSWORD_REDIRECT_URL.");

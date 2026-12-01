@@ -91,7 +91,7 @@ export type OpenDocumentResult =
  *    extensión según su MIME, por si el usuario lo guarda desde el visor.
  * 3. Lo agrega a "Documentos recientes" (cookie del usuario). Escribir una
  *    cookie desde una Server Action también limpia el Router Cache, así que
- *    `/DMS` muestra la lista nueva en la siguiente visita.
+ *    `/portal` muestra la lista nueva en la siguiente visita.
  *
  * @param documentId - id del documento
  * @returns la URL firmada o el error para mostrar en la UI

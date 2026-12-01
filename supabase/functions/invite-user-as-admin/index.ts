@@ -105,7 +105,7 @@ export default {
     }
 
     // La plantilla del correo arma el link con {{ .RedirectTo }}; sin esta variable el link
-    // apuntaría al Site URL (sin /DMS/set-password) y el usuario no podría activar su cuenta.
+    // apuntaría al Site URL (sin /portal/set-password) y el usuario no podría activar su cuenta.
     const redirectTo = Deno.env.get("INVITE_REDIRECT_URL");
     if (!redirectTo) {
       console.error("Falta el secreto INVITE_REDIRECT_URL.");

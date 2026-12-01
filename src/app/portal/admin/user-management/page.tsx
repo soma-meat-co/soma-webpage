@@ -37,7 +37,7 @@ export default async function UserManagementPage() {
                     <p className="text-sm text-soma-brown/70">Administra quién tiene acceso al DMS.</p>
                 </div>
                 <LinkButton
-                    href="/DMS/admin/invite-user"
+                    href="/portal/admin/invite-user"
                     label="Agregar usuario"
                     icon={UserPlus}
                     primary

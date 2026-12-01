@@ -35,16 +35,16 @@ const ROOT_LABEL = 'Documentos';
 /**
  * Borra del Router Cache (navegador) todas las páginas de carpetas de quien
  * hizo el cambio, para que lo vea sin esperar a `staleTimes`. Con `'layout'`
- * aplica a `/DMS/documents` y a todas sus carpetas (`[[...folderId]]`).
- * También `/DMS`, porque "Documentos recientes" muestra nombre y tags y ahí
+ * aplica a `/portal/documents` y a todas sus carpetas (`[[...folderId]]`).
+ * También `/portal`, porque "Documentos recientes" muestra nombre y tags y ahí
  * también se puede editar.
  *
  * @example
  * refreshFolderPages()
  */
 function refreshFolderPages(): void {
-    revalidatePath('/DMS/documents', 'layout');
-    revalidatePath('/DMS');
+    revalidatePath('/portal/documents', 'layout');
+    revalidatePath('/portal');
 }
 
 /**

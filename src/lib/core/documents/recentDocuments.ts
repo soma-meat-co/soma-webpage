@@ -114,7 +114,7 @@ export async function addRecentDocument(documentId: string): Promise<void> {
         httpOnly: true,                                  // el JavaScript del navegador no la lee
         secure: process.env.NODE_ENV === 'production',   // solo HTTPS en producción
         sameSite: 'lax',
-        path: '/DMS',                                    // solo viaja en requests del DMS
+        path: '/portal',                                    // solo viaja en requests del DMS
         maxAge: RECENT_DOCUMENTS_MAX_AGE,
     });
 }

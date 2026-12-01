@@ -33,7 +33,7 @@ export interface ProxySession {
  * @returns la sesión y las funciones para responder sin perder sus cookies
  * @example
  * const session = await getProxySession(request)
- * if (!session.isAuthenticated) return session.redirect("/DMS/login")
+ * if (!session.isAuthenticated) return session.redirect("/portal/login")
  */
 export async function getProxySession(request: NextRequest): Promise<ProxySession> {
     const pendingCookies: { name: string; value: string; options: CookieOptions }[] = [];
