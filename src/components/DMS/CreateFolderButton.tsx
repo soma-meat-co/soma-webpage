@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { FolderPlus } from "lucide-react";
 
-import { createFolder } from "@/app/DMS/admin/folders/folders.actions";
+import { createFolder } from "@/app/portal/admin/folders/folders.actions";
 import { DMS_DIALOG_CONTROL, DmsDialog, DmsDialogField, DmsDialogNote } from "@/components/DMS/DmsDialog";
 import { Button } from "@/components/ui/button";
 import { isAdminRole } from "@/lib/core/auth/roles";

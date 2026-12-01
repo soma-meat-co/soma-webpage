@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
 
-import { downloadDocument } from "@/app/DMS/documents/documents.actions";
+import { downloadDocument } from "@/app/portal/documents/documents.actions";
 import { Button } from "@/components/ui/button";
 import { isAdminRole } from "@/lib/core/auth/roles";
 import { useUser } from "@/lib/core/context/userContext";

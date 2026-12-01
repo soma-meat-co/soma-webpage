@@ -3,12 +3,12 @@ import type { NextRequest, NextResponse } from "next/server";
 import { getProxySession } from "@/lib/core/auth/proxySession";
 import { isAdminRole } from "@/lib/core/auth/roles";
 
-const HOME_ROUTE = "/DMS";
-const LOGIN_ROUTE = "/DMS/login";
-const ADMIN_ROUTE = "/DMS/admin";
+const HOME_ROUTE = "/portl";
+const LOGIN_ROUTE = "/portal/login";
+const ADMIN_ROUTE = "/portal/admin";
 
 // Rutas del DMS disponibles sin sesión.
-const PUBLIC_ROUTES = [LOGIN_ROUTE, "/DMS/reset-password", "/DMS/set-password"];
+const PUBLIC_ROUTES = [LOGIN_ROUTE, "/portal/reset-password", "/portal/set-password"];
 
 /**
  * Controla la navegación del DMS antes de entregar cada página: exige sesión y
@@ -43,5 +43,5 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-    matcher: "/DMS/:path*",
+    matcher: "/portal/:path*",
 };

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { ChevronDown, Pencil, Tag, UserPen } from "lucide-react";
 
-import { editUserData } from "@/app/DMS/admin/user-management/userManagement.actions";
+import { editUserData } from "@/app/portal/admin/user-management/userManagement.actions";
 import { DMS_DIALOG_CONTROL, DmsDialog, DmsDialogField, DmsDialogNote } from "@/components/DMS/DmsDialog";
 import { Button } from "@/components/ui/button";
 import type { ManagedUser } from "@/lib/core/admin/provider/admin.provider";

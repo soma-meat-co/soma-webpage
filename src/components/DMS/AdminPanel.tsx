@@ -6,10 +6,10 @@ import { Tags, Users } from "lucide-react";
 import { ComingSoonButton } from "@/components/DMS/ComingSoonButton";
 import { DmsSection } from "@/components/DMS/DmsSection";
 import { LinkButton } from "@/components/DMS/LinkButton";
-import { AreaListComponent } from "@/app/DMS/areas/areaListComponent";
-import { CreateAreaComponent } from "@/app/DMS/areas/createAreaComponent";
-import { fetchAllAreas } from "@/app/DMS/areas/areas.actions";
-import { UploadDocumentsComponent } from "@/app/DMS/documents/uploadDocumentsComponent";
+import { AreaListComponent } from "@/app/portal/areas/areaListComponent";
+import { CreateAreaComponent } from "@/app/portal/areas/createAreaComponent";
+import { fetchAllAreas } from "@/app/portal/areas/areas.actions";
+import { UploadDocumentsComponent } from "@/app/portal/documents/uploadDocumentsComponent";
 import type { Area } from "@/lib/core/areas/provider/areas.provider";
 
 const CARD = "space-y-4 rounded-lg border border-soma-gray-lt bg-white p-4 shadow-soma md:p-6";

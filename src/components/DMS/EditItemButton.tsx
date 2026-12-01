@@ -9,7 +9,7 @@ import {
     updateFolder,
     type EditTarget,
     type FolderDestination,
-} from "@/app/DMS/admin/folders/folders.actions";
+} from "@/app/portal/admin/folders/folders.actions";
 import { DMS_DIALOG_CONTROL, DmsDialog, DmsDialogField, DmsDialogNote } from "@/components/DMS/DmsDialog";
 import { Button } from "@/components/ui/button";
 import type { Area } from "@/lib/core/areas/provider/areas.provider";

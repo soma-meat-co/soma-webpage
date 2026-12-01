@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Eye } from "lucide-react";
 
-import { openDocument } from "@/app/DMS/documents/documents.actions";
+import { openDocument } from "@/app/portal/documents/documents.actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

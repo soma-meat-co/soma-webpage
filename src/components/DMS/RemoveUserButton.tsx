@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Trash2, UserX } from "lucide-react";
 
-import { removeUser } from "@/app/DMS/admin/user-management/userManagement.actions";
+import { removeUser } from "@/app/portal/admin/user-management/userManagement.actions";
 import { DmsDialog, DmsDialogNote } from "@/components/DMS/DmsDialog";
 import { Button } from "@/components/ui/button";
 import type { ManagedUser } from "@/lib/core/admin/provider/admin.provider";
