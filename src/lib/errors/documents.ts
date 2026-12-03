@@ -9,6 +9,7 @@ export enum DocumentErrorCode {
     FetchFailed = 'DOCUMENT_FETCH_FAILED',
     NotFound = 'DOCUMENT_NOT_FOUND',
     UpdateFailed = 'DOCUMENT_UPDATE_FAILED',
+    DeleteFailure = 'DOCUMENT_DELETE_FAILURE',
 }
 
 export class DocumentError extends AppError {

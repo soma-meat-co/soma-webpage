@@ -40,8 +40,6 @@ CREATE POLICY "documents_delete" ON documents
 FOR DELETE TO authenticated
 USING ((SELECT public.is_admin()));
 
--- TODO: MANEJO DE PERMISOS ESPECIFICOS YA QU EXISTA USER_ACCESS TABLE.
-
 -- INDEX: Hard-delete on Documents.
 -- El cron no borra filas: llama a la Edge Function `hard-delete-documents`, que
 -- borra el archivo en R2 y después la fila. La retención (30 días) vive en la función.

@@ -1,3 +1,4 @@
+import { DeleteDocumentButton } from "@/components/DMS/DeleteDocumentButton";
 import { DmsBadge } from "@/components/DMS/DmsBadge";
 import { DownloadDocumentButton } from "@/components/DMS/DownloadDocumentButton";
 import { EditItemButton } from "@/components/DMS/EditItemButton";
@@ -18,7 +19,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
 
 /**
  * Fila de un documento: nombre, tags (áreas propias y heredadas), fecha de
- * subida y acciones ("Ver"; "Descargar" y "Editar" solo admin). Recibe el documento tal como lo regresa
+ * subida y acciones ("Ver"; "Descargar", "Editar" y "Eliminar" solo admin). Recibe el documento tal como lo regresa
  * `getFolderElements`. En mobile las acciones van debajo de los datos; desde
  * `md` van a la derecha.
  *
@@ -51,6 +52,7 @@ export function DocumentRow({ document }: { document: FolderDocument }) {
                     name={document.name}
                     currentFolderId={document.folder_id}
                 />
+                <DeleteDocumentButton documentId={document.id} name={document.name} />
             </div>
         </li>
     );

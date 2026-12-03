@@ -1,5 +1,7 @@
 'use server'
 
+import { revalidatePath } from "next/cache";
+
 import type { PendingDocumentInput } from "@/lib/core/documents/provider/documents.provider";
 import { documentsProvider } from "@/lib/core/documents/service/documents.service";
 import { storageProvider} from "@/lib/core/storage/service/storage.service";
@@ -17,6 +19,9 @@ export type ConfirmedUploadResult =
     | {ok: true}
     | {ok: false; code: string; message: string}; 
 
+export type DeleteDocumentResult = 
+    | { ok: true }
+    | { ok: false; code: string ; message: string }; 
 export async function uploadDocument(input: PendingDocumentInput): Promise<UploadDocumentResult> {
     try {
         const {id, key }= await documentsProvider.createPendingDocument(input); 
@@ -145,5 +150,29 @@ export async function downloadDocument(documentId: string): Promise<DownloadDocu
         return {ok: true, url};
     } catch (err) {
         return {ok: false, ...handleError('downloadDocument', err)};
+    }
+}
+
+/**
+ * Elimina un documento con soft delete ("Eliminar"). Solo admin: lo valida
+ * `soft_delete_document()` en la base. El documento sale de su carpeta.
+ *
+ * Al terminar borra del Router Cache las páginas de carpetas y `/portal`
+ * ("Documentos recientes"), para que quien eliminó deje de verlo sin
+ * esperar a `staleTimes`.
+ *
+ * @param documentId - id del documento
+ * @returns `{ok: true}` o el error para mostrar en la UI
+ * @example
+ * const result = await softDeleteDocument(document.id)
+ */
+export async function softDeleteDocument(documentId: string): Promise<DeleteDocumentResult> {
+    try {
+        await documentsProvider.softDeleteDocument(documentId);
+        revalidatePath('/portal/documents', 'layout');
+        revalidatePath('/portal');
+        return { ok : true}
+    } catch (err) {
+        return { ok: false, ...handleError('deleteDocument', err)};
     }
 }

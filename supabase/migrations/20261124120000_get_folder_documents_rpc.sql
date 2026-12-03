@@ -21,7 +21,7 @@
 -- Única fuente de verdad de quién puede leer documentos y carpetas.
 -- Cuando cambie la política de lectura, se modifica solo esta función.
 -- Fase 1 (ADR-008 / ADR-011): cualquier usuario con sesión tiene acceso.
--- TODO(ADR-011): restringir lectura (readable_folder_ids() y herencia de áreas).
+-- TODO: (ADR-011): restringir lectura (readable_folder_ids() y herencia de áreas).
 CREATE OR REPLACE FUNCTION public.can_access_documents()
 RETURNS boolean
 LANGUAGE sql

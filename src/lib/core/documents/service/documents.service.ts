@@ -30,6 +30,8 @@ const NO_DATA_FOUND = 'P0002';
 /** Intentos de insert antes de rendirse si el `id` generado ya existe. */
 const MAX_INSERT_ATTEMPTS = 3;
 
+const ALREADY_DELETED = '55000';
+
 class SupabaseDocumentsService implements DocumentsProvider {
     /**
      * Inserta la fila pendiente en `documents` con el cliente de sesión, así
@@ -485,6 +487,45 @@ class SupabaseDocumentsService implements DocumentsProvider {
             DocumentErrorCode.UpdateFailed,
             `No se pudo editar el documento ${documentId}: ${error.message}`,
             'No se pudo guardar el documento. Intenta más tarde.',
+            500,
+        );
+    }
+
+    async softDeleteDocument(documentId: string): Promise<void> {
+        const supabase = await createSupabaseServerClient();
+        
+        const { error } = await supabase.rpc('soft_delete_document', {p_document_id: documentId});
+
+        if (!error) return;
+
+        if (error.code === RLS_VIOLATION) {
+            throw new AccessError(
+                AccessErrorCode.AuthorizationFailure,
+                `deleteDocument: permisos insuficientes para eliminar ${documentId}: ${error.message}`,
+                'No cuentas con los permisos necesarios para esta acción.',
+                403,
+            );
+        }
+        if (error.code === NO_DATA_FOUND) {
+            throw new DocumentError(
+                DocumentErrorCode.DeleteFailure,
+                `deleteDocument: no existe el documento ${documentId}: ${error.message}`,
+                'No se encontró el documento.',
+                404,
+            );
+        }
+        if (error.code === ALREADY_DELETED) {
+            throw new DocumentError(
+                DocumentErrorCode.DeleteFailure,
+                `deleteDocument: el documento ya está eliminado: ${error.message}`,
+                'No se encontró el documento.',
+                404,
+            );
+        }
+        throw new DocumentError(
+            DocumentErrorCode.DeleteFailure,
+            `No se pudo eliminar el documento ${documentId}: ${error.message}`,
+            'No se pudo eliminar el documento. Intenta más tarde.',
             500,
         );
     }

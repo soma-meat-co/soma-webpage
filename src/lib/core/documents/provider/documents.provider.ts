@@ -1,20 +1,3 @@
-/**
- * Contrato de las operaciones sobre los registros de documentos (tabla
- * `documents`). Los servicios (ej. `service/documents.service.ts`) implementan
- * esta interfaz contra un proveedor específico. Nada fuera de
- * `/lib/core/documents/` debe conocer al proveedor concreto — solo esta forma.
- *
- * Este módulo maneja filas, no archivos. Firmar URLs de subida o descarga es
- * trabajo de `/lib/core/storage/`. Una subida usa los dos (ADR-010):
- * 1. `documentsProvider.createPendingDocument()` crea la fila pendiente.
- * 2. `storageProvider.createUploadUrl()` firma la subida para esa key.
- * 3. El navegador sube el archivo a R2.
- * 4. `documentsProvider.confirmUpload()` marca la subida como terminada.
- *
- * Los permisos los decide RLS: las operaciones corren con la sesión de quien
- * llama, y solo `is_admin()` puede escribir en `documents` (ADR-008).
- */
-
 import type { SupportedFileTypes } from '@/lib/core/storage/provider/storage.provider';
 import type { FolderDocument } from '@/lib/core/folders/provider/folders.provider';
 
@@ -203,4 +186,5 @@ export interface DocumentsProvider {
      * await documentsProvider.updateDocument(documentId, { name: 'Manual HACCP', folderId, areaIds: [] })
      */
     updateDocument(documentId: string, input: UpdateDocumentInput): Promise<void>;
+    softDeleteDocument(documentId: string): Promise<void>;
 }
