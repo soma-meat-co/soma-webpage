@@ -18,3 +18,4 @@ Registro de decisiones arquitectónicas del proyecto. Cada ADR documenta una dec
 | [ADR-010](./ADR-010-direct-upload-with-pending-row.md) | Subida directa a R2 con fila previa | Aceptado |
 | [ADR-011](./ADR-011-folders-and-area-inheritance.md) | Folders y herencia de áreas | Aceptado |
 | [ADR-012](./ADR-012-access-log-and-download-permission.md) | Bitácora de accesos en la base y permiso de descarga | Aceptado |
+| [ADR-013](./ADR-013-folder-ancestors-closure-table.md) | Closure table de ancestros de carpetas | Aceptado |
